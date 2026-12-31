@@ -1,8 +1,8 @@
 # .am and amc
 
-**.am was not made for developers to write code in directly. It was made to be easy for AI to write, and it is a language for auditing that is good for people to read and check.**
-
 .am is short for **A**I **M**arkup and is pronounced "dot A-M". `amc` is the converter that turns .am into Rust. This repository holds the language specification, a guide to the blocks, an example, and the `amc` executables.
+
+**.am was not made for developers to write code in directly. It was made to be easy for AI to write, and it is a language for auditing that is good for people to read and check.**
 
 [한국어](README.md) · [Technical documentation](https://www.projectroom.io/docs/am?lang=en)
 
