@@ -1,0 +1,177 @@
+DAILY_LATE_RATE: number = 0.10
+MAX_LATE_FEE: number = 30000
+
+# REQ-012 Return a rental
+# Late fee is 10% of the price per day, 30000 at most. Free items have no late fee.
+task return_rental(rental_id: text) -> map:
+    rental: map = read one sql.rentals.find_for_update(rental_id, login.user_id)
+    none:
+        rollback "RENTAL_NOT_FOUND"
+    end none
+    fail:
+        rollback "RENTAL_READ_FAILED"
+    end fail
+
+    if rental.is_returned:
+        rollback "ALREADY_RETURNED"
+    end if
+
+    items: list = read many sql.rentals.find_items(rental_id)
+    fail:
+        rollback "ITEMS_READ_FAILED"
+    end fail
+
+    discount: number = read one sql.members.find_discount(login.user_id)
+    none:
+        discount = 0
+    end none
+    fail:
+        rollback "DISCOUNT_READ_FAILED"
+    end fail
+
+    late_fee: number = call calc_late_fee(items, rental.due_at, now, discount)
+
+    updated: number = write sql.rentals.mark_returned(rental_id, now, late_fee)
+    none:
+        rollback "ALREADY_RETURNED"
+    end none
+    fail:
+        rollback "RETURN_WRITE_FAILED"
+    end fail
+
+    if late_fee > 0:
+        invoice: map = request billing.invoice.create(rental_id, login.user_id, late_fee)
+        fail:
+            rollback "INVOICE_FAILED"
+        end fail
+        unknown:
+            rollback "INVOICE_UNKNOWN"
+        end unknown
+    end if
+
+    result: map = {"rental_id": rental_id, "late_fee": late_fee}
+    commit result
+
+    after commit:
+        deleted: bool = request kv.delete("rentals", rental_id)
+        fail:
+            ignore
+        end fail
+    end after commit
+    after rollback:
+        recorded: bool = request log.write("return_rental", rental_id)
+        fail:
+            ignore
+        end fail
+    end after rollback
+end task
+
+# Shows a rental to its member
+task find_rental(rental_id: text) -> map:
+    rental: map = read one sql.rentals.find_mine(rental_id, login.user_id)
+    none:
+        rollback "RENTAL_NOT_FOUND"
+    end none
+    fail:
+        rollback "RENTAL_READ_FAILED"
+    end fail
+    commit rental
+end task
+
+# Cancels a rental that has not been returned. Suspended members cannot cancel.
+task cancel_rental(rental_id: text) -> map:
+    if login.status != "ACTIVE":
+        rollback "MEMBER_NOT_ACTIVE"
+    end if
+
+    canceled: number = write sql.rentals.cancel(rental_id, login.user_id)
+    none:
+        rollback "RENTAL_NOT_FOUND"
+    end none
+    fail:
+        rollback "CANCEL_FAILED"
+    end fail
+    result: map = {"rental_id": rental_id}
+    commit result
+
+    after commit:
+        recorded: bool = request log.write("cancel_rental", login.user_id)
+        fail:
+            ignore
+        end fail
+    end after commit
+end task
+
+# Moves the due date to the given number of days from now, 14 at most
+task extend_rental(rental_id: text, days: number) -> map:
+    if days < 1 or days > 14:
+        rollback "DAYS_INVALID"
+    end if
+
+    due_at: datetime = add_days(now, days)
+    changed: number = write sql.rentals.change_due(rental_id, login.user_id, due_at)
+    none:
+        rollback "RENTAL_NOT_FOUND"
+    end none
+    fail:
+        rollback "EXTEND_FAILED"
+    end fail
+    result: map = {"rental_id": rental_id, "due_at": due_at}
+    commit result
+end task
+
+# Tells another module whether a rental is still open
+task check_rental(rental_id: text) -> map:
+    rental: map = read one sql.rentals.find_state(rental_id)
+    none:
+        rollback "RENTAL_NOT_FOUND"
+    end none
+    fail:
+        rollback "RENTAL_READ_FAILED"
+    end fail
+    commit rental
+end task
+
+def calc_late_fee(items: list<price: number, is_free: bool>, due_at: datetime, returned_at: datetime, discount: number) -> number:
+    late_days: number = days_between(due_at, returned_at)
+    if late_days <= 0:
+        return 0
+    end if
+
+    total: number = 0
+    for item in items:
+        if item.is_free:
+            continue
+        end if
+        fee: number = round_half_up(item.price * DAILY_LATE_RATE * late_days, 0)
+        total = total + fee
+    end for
+    payable: number = max(total - discount, 0)
+    return min(payable, MAX_LATE_FEE)
+end def
+
+# Finds the member names that look like the given name
+task find_similar_members(name: text) -> map:
+    members: list = read many sql.members.find_all()
+    fail:
+        rollback "MEMBERS_READ_FAILED"
+    end fail
+
+    found: list<id: text, grade: text> = []
+    for member in members:
+        gap: number = call rust.similarity.distance(member.name, name)
+        grade: text = "NONE"
+        if gap == 0:
+            grade = "SAME"
+        else if gap <= 1:
+            grade = "CLOSE"
+        else:
+            continue
+        end if
+        row: map = {"id": member.id, "grade": grade}
+        found = append(found, row)
+    end for
+
+    result: map = {"count": count(found), "members": found}
+    commit result
+end task

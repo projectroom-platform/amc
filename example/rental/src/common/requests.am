@@ -1,0 +1,3 @@
+request def billing.invoice.create(rental_id: text, member_id: text, amount: number) -> map<invoice_id: text> or unknown
+request def kv.delete(namespace: text, key: text) -> bool
+request def log.write(event: text, key: text) -> bool

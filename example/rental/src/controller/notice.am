@@ -1,0 +1,6 @@
+router notices:
+    get "/notices" without login:
+        result: map = call notice.list_notices()
+        return result
+    end get
+end router

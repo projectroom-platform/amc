@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>.am salon</title>
+<style>
+  :root { color-scheme: light dark }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem }
+  h2 { font-size: 1rem; margin: 1.2rem 0 .4rem }
+  button { font: inherit; padding: .4rem .8rem; margin: 0 .4rem .4rem 0; border: 1px solid #8888; border-radius: .5rem; background: none; cursor: pointer }
+  button.mine { background: #2a7d4f; color: #fff }
+  button.taken { opacity: .5; text-decoration: line-through }
+  #answer { font-family: ui-monospace, monospace; min-height: 1.5em }
+</style>
+<h1 id="title"></h1>
+<label><span id="who"></span>
+  <select id="customer">
+    <option value="mina">Mina</option>
+    <option value="junho">Junho</option>
+    <option value="sora">Sora (SUSPENDED)</option>
+  </select>
+</label>
+<p id="help"></p>
+<p id="answer" role="status"></p>
+<div id="days"></div>
+<script>
+  const ko = navigator.language.startsWith("ko");
+  const $ = (id) => document.getElementById(id);
+  $("title").textContent = ko ? "미용실 예약" : "Salon booking";
+  $("who").textContent = ko ? "손님" : "Customer";
+  $("help").textContent = ko
+    ? "빈 시간을 누르면 예약하고, 초록색 내 예약을 누르면 취소합니다. 남이 잡은 시간도 눌러 보세요."
+    : "Press an open time to book it, and a green one to cancel it. Try a time somebody else took, too.";
+  const call = (method, path) => fetch(path, { method, headers: { "x-demo-customer": $("customer").value } });
+  const time = (s, o) => new Date(s).toLocaleString(ko ? "ko" : "en", { timeZone: "Asia/Seoul", ...o });
+
+  async function show() {
+    const { slots = [] } = await (await call("GET", "/slots")).json();
+    $("days").replaceChildren();
+    let day = "";
+    for (const slot of slots) {
+      const d = time(slot.startsAt, { month: "long", day: "numeric", weekday: "short" });
+      if (d !== day) {
+        day = d;
+        $("days").append(Object.assign(document.createElement("h2"), { textContent: d }));
+      }
+      const b = document.createElement("button");
+      b.textContent = time(slot.startsAt, { hour: "2-digit", minute: "2-digit", hour12: false });
+      b.className = slot.isMine ? "mine" : slot.isTaken ? "taken" : "";
+      b.onclick = async () => {
+        const path = `/slots/${slot.id}/${slot.isMine ? "cancel" : "reserve"}`;
+        const r = await call("POST", path);
+        $("answer").textContent = `${r.status} ${await r.text()}`;
+        show();
+      };
+      $("days").append(b);
+    }
+  }
+  $("customer").onchange = () => { $("answer").textContent = ""; show(); };
+  show();
+</script>

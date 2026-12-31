@@ -1,0 +1,10 @@
+# Shows the notices to everyone
+task list_notices() -> map:
+    notices: list = read many sql.notices.find_all()
+    fail:
+        rollback "NOTICES_READ_FAILED"
+    end fail
+
+    result: map = {"count": count(notices), "notices": notices}
+    commit result
+end task

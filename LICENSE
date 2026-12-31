@@ -1,0 +1,48 @@
+amc 사용 허락 조건
+
+제공자: 프로젝트룸(클라우드퀘스트 주식회사, 이하 "회사")
+
+1. 대상. 이 조건은 .am 코드를 Rust 코드로 바꾸는 프로그램 amc와 그 설명서에 적용됩니다.
+
+2. 무료 사용. 누구나 개인과 업무 용도로 amc를 무료로 사용할 수 있습니다. 사용에 필요한 만큼 자신의 컴퓨터와 빌드 서버에 설치하고 복사할 수 있습니다.
+
+3. 금지. 회사의 서면 허락 없이 amc를 수정하거나 변조하는 것, amc를 가공해 다른 프로그램을 만드는 것, amc를 제3자에게 배포·판매·대여하는 것을 금지합니다.
+
+4. 코드의 소유. amc는 코드를 바꾸는 도구일 뿐입니다. amc에 넣은 .am 코드와 amc가 만든 Rust 코드, 시험 코드, 보증서는 모두 코드 소유자의 것이며, 회사는 이에 대해 어떤 권리도 주장하지 않습니다.
+
+5. 결과물에 들어가는 공통 코드. amc가 만든 결과물에는 실행에 필요한 회사의 공통 코드가 들어갑니다. 회사가 제공하는 .am 템플릿과 예제도 같습니다. 코드 소유자는 이 부분을 결과물의 일부로 자유롭게 사용, 수정, 배포, 판매, 양도할 수 있으며 3번의 금지를 적용받지 않습니다. 같은 공통 코드는 다른 사용자의 결과물에도 들어갈 수 있습니다.
+
+6. 외부 오픈소스. amc에 포함된 외부 오픈소스에는 이 조건이 아니라 각각의 라이선스가 적용됩니다. 목록과 전문은 함께 제공하는 고지 파일에 있습니다.
+
+7. 보증과 책임. amc는 있는 그대로 제공됩니다. 법이 허용하는 범위에서 회사는 amc의 사용이나 결과물에 대해 보증하지 않으며, 사용으로 생긴 손해를 책임지지 않습니다. 결과물이 맞는지는 코드 소유자가 확인해야 합니다.
+
+8. 종료. 3번을 어기면 amc를 사용할 권리가 끝납니다. 그 전에 만든 결과물에 대한 권리는 그대로 남습니다.
+
+9. 언어. 국문과 영문의 내용이 다르면 국문을 우선합니다.
+
+© 2026 클라우드퀘스트 주식회사
+
+
+amc License Terms
+
+Provider: Projectroom (CloudQuest Inc., the “Company”)
+
+1. Scope. These terms apply to amc, the program that converts .am code into Rust code, and to its documentation.
+
+2. Free use. Anyone may use amc free of charge for personal or business purposes, and may install and copy it on their own computers and build servers as needed for that use.
+
+3. Restrictions. Without the Company’s written permission, you may not modify or tamper with amc, create other programs based on amc, or distribute, sell, rent or lend amc to third parties.
+
+4. Ownership of code. amc is only a tool that converts code. The .am code given to amc, and the Rust code, test code and certificates that amc produces, all belong to the code owner. The Company claims no rights in them.
+
+5. Common code in the output. The output of amc includes common code from the Company that is needed to run it. The .am templates and examples provided by the Company are treated the same way. The code owner may freely use, modify, distribute, sell and transfer this code as part of the output, and section 3 does not apply to it. The same common code may also appear in the output of other users.
+
+6. Third-party open source. Third-party open source software included in amc is governed by its own licenses, not by these terms. The list and full license texts are in the accompanying notice file.
+
+7. Warranty and liability. amc is provided “as is”. To the extent permitted by law, the Company gives no warranty for amc or its output and is not liable for damages arising from its use. The code owner is responsible for checking that the output is correct.
+
+8. Termination. Your right to use amc ends if you breach section 3. Your rights in output created before then remain in effect.
+
+9. Language. If the Korean and English versions differ, the Korean version prevails.
+
+© 2026 CloudQuest Inc.

@@ -1,0 +1,281 @@
+{
+  "certificate": "am 0.1",
+  "language": "0.1",
+  "converter": "amc 0.1.30",
+  "converter_source": "f4d0da488281c1e6cde1d1e3e65827eafabdcaeeb2e98065106b99e6415b39c2",
+  "statement": "Every .am file listed in sources passed the language check and was converted to the Rust listed in outputs by fixed rules, without AI.",
+  "not_covered": [
+    "whether the script says what the business wants",
+    "whether a door shows or changes data of somebody else; an empty owner_check_not_found only means that no missing check was noticed, not that the door is safe",
+    "correctness of the converter itself and of am_runtime.rs",
+    "SQL meaning and result columns; only the -- in: names are compared with the SQL text",
+    "Rust inside rust functions, external libraries, and hand-written Rust",
+    "the types that implement Gates and Host (database, other modules, login check) and the services behind them"
+  ],
+  "doors": [
+    {
+      "method": "GET",
+      "path": "/notices",
+      "login": false,
+      "owner_check_not_found": [],
+      "task": "notice.list_notices",
+      "file": "src/controller/notice.am"
+    },
+    {
+      "method": "GET",
+      "path": "/members/{name}/similar",
+      "login": true,
+      "owner_check_not_found": [],
+      "task": "rental.find_similar_members",
+      "file": "src/controller/rental.am"
+    },
+    {
+      "method": "GET",
+      "path": "/rentals/{rental_id}",
+      "login": true,
+      "owner_check_not_found": [],
+      "task": "rental.find_rental",
+      "file": "src/controller/rental.am"
+    },
+    {
+      "method": "POST",
+      "path": "/rentals/{rental_id}/return",
+      "login": true,
+      "owner_check_not_found": [],
+      "task": "rental.return_rental",
+      "file": "src/controller/rental.am"
+    },
+    {
+      "method": "PUT",
+      "path": "/rentals/{rental_id}/due",
+      "login": true,
+      "owner_check_not_found": [],
+      "task": "rental.extend_rental",
+      "file": "src/controller/rental.am"
+    },
+    {
+      "method": "DELETE",
+      "path": "/rentals/{rental_id}",
+      "login": true,
+      "owner_check_not_found": [],
+      "task": "rental.cancel_rental",
+      "file": "src/controller/rental.am"
+    },
+    {
+      "method": "MODULE",
+      "path": "rental.check",
+      "login": false,
+      "owner_check_not_found": [],
+      "task": "rental.check_rental",
+      "file": "src/controller/rental.am"
+    }
+  ],
+  "tasks": [
+    {
+      "task": "notice.list_notices",
+      "login": [],
+      "now": false,
+      "transaction": false,
+      "def": [],
+      "sql": [
+        "notices.find_all"
+      ],
+      "sql_by_user": [],
+      "request_before_commit": [],
+      "request_after": [],
+      "rust": []
+    },
+    {
+      "task": "rental.cancel_rental",
+      "login": [
+        "status",
+        "user_id"
+      ],
+      "now": false,
+      "transaction": true,
+      "def": [],
+      "sql": [
+        "rentals.cancel"
+      ],
+      "sql_by_user": [
+        "rentals.cancel"
+      ],
+      "request_before_commit": [],
+      "request_after": [
+        "log.write"
+      ],
+      "rust": []
+    },
+    {
+      "task": "rental.check_rental",
+      "login": [],
+      "now": false,
+      "transaction": false,
+      "def": [],
+      "sql": [
+        "rentals.find_state"
+      ],
+      "sql_by_user": [],
+      "request_before_commit": [],
+      "request_after": [],
+      "rust": []
+    },
+    {
+      "task": "rental.extend_rental",
+      "login": [
+        "user_id"
+      ],
+      "now": true,
+      "transaction": true,
+      "def": [],
+      "sql": [
+        "rentals.change_due"
+      ],
+      "sql_by_user": [
+        "rentals.change_due"
+      ],
+      "request_before_commit": [],
+      "request_after": [],
+      "rust": []
+    },
+    {
+      "task": "rental.find_rental",
+      "login": [
+        "user_id"
+      ],
+      "now": false,
+      "transaction": false,
+      "def": [],
+      "sql": [
+        "rentals.find_mine"
+      ],
+      "sql_by_user": [
+        "rentals.find_mine"
+      ],
+      "request_before_commit": [],
+      "request_after": [],
+      "rust": []
+    },
+    {
+      "task": "rental.find_similar_members",
+      "login": [],
+      "now": false,
+      "transaction": false,
+      "def": [],
+      "sql": [
+        "members.find_all"
+      ],
+      "sql_by_user": [],
+      "request_before_commit": [],
+      "request_after": [],
+      "rust": [
+        "similarity.distance"
+      ]
+    },
+    {
+      "task": "rental.return_rental",
+      "login": [
+        "user_id"
+      ],
+      "now": true,
+      "transaction": true,
+      "def": [
+        "rental.calc_late_fee"
+      ],
+      "sql": [
+        "members.find_discount",
+        "rentals.find_for_update",
+        "rentals.find_items",
+        "rentals.mark_returned"
+      ],
+      "sql_by_user": [
+        "members.find_discount",
+        "rentals.find_for_update"
+      ],
+      "request_before_commit": [
+        "billing.invoice.create"
+      ],
+      "request_after": [
+        "kv.delete",
+        "log.write"
+      ],
+      "rust": []
+    }
+  ],
+  "external": [
+    {
+      "library": "strsim",
+      "version": "0.11.1",
+      "file": "src/util/similarity.am"
+    }
+  ],
+  "outside_calls": [],
+  "no_answer_is_fail": [
+    "kv.delete",
+    "log.write"
+  ],
+  "review_by_human": [
+    {
+      "kind": "rust",
+      "or_fail": false,
+      "file": "src/util/similarity.am",
+      "line": 4,
+      "name": "similarity.distance",
+      "library": "strsim",
+      "version": "0.11.1",
+      "sha256": "1108175763ce90f2d9e0d9d5f47e42305802707e1d94b6f6e085ac14d5969adf"
+    },
+    {
+      "kind": "file",
+      "file": "Cargo.toml",
+      "sha256": "b785f75ae9658860617d5adb99a43e5b92e5793aa6d3d4cd315e099819f36caf"
+    }
+  ],
+  "hand_written_rust": [
+    "tests/doors.rs",
+    "tests/fake/mod.rs",
+    "tests/flow.rs"
+  ],
+  "source_root": "..",
+  "sources": {
+    "Cargo.toml": "b785f75ae9658860617d5adb99a43e5b92e5793aa6d3d4cd315e099819f36caf",
+    "sql/members.sql": "84c0c676cac7a915fbc1f01fed20d931f904a250ff34b3479ce8100c58d270e0",
+    "sql/notices.sql": "1e56c80b33f38dbbaefbf5a21ed242d9829eab17c03f12b25d5fa3ec2c19bc30",
+    "sql/rentals.sql": "57138566afb504eebe2836d32a16fe747563f81076a02ac83b592d383e9f214c",
+    "src/common/requests.am": "417f303c8923c0a316e5bcda5e184551ca7def8082f69b9e8156321c7075cd01",
+    "src/controller/notice.am": "813ba7a72dafcd23fd4227e1d30e12037016400746e58c6f8488df0b67352d83",
+    "src/controller/rental.am": "80e0f46cfa9af06e30485182f4e934e9ec704d9d33a8933744fe1dddb924adf2",
+    "src/service/notice.am": "c3b3cc2710005843d6da188586ab2e7b4353ececc928e302ef4b6a9cd8b9aa0d",
+    "src/service/rental.am": "024e29639cbbfbf3323366ea605e31595c9f13998b75c9ab779f45a85e93c0b5",
+    "src/util/similarity.am": "ffbcc08077e660810d1575845ab094e48eb950fa451871dcd385b51c3adaa505",
+    "tests/doors.rs": "d351dec1e12d836dacb91d54a94d16b30fe9ee4b8f24f1b7367c3cbec623cdd7",
+    "tests/fake/mod.rs": "3c82d800b9275997794c39631911ce49e921358d95a84d9e8fbdeb68e561839a",
+    "tests/flow.rs": "f2376ef4785381e12b73cd86c164af1f9c609689f2632d776bdc05b2dd5a1afd"
+  },
+  "outputs": {
+    "Cargo.toml": "dc4cfc903c2e9f364a224efe798b61614ae8f0b8eb5c28b9226f68685e7e9d00",
+    "am_map.json": "236180f66c13d8a667ce1ead79c4cc7edfe4a10e7618f2a461b44eb5053ff347",
+    "sql/members.sql": "84c0c676cac7a915fbc1f01fed20d931f904a250ff34b3479ce8100c58d270e0",
+    "sql/notices.sql": "1e56c80b33f38dbbaefbf5a21ed242d9829eab17c03f12b25d5fa3ec2c19bc30",
+    "sql/rentals.sql": "57138566afb504eebe2836d32a16fe747563f81076a02ac83b592d383e9f214c",
+    "src/common/am_router.rs": "fee68a31a93f70046686031c69cdefad814f74b8ae46815b4aba3b52eea42657",
+    "src/common/am_runtime.rs": "798952aa850bea504145a62a626bbd51a7c00aeb0c074d08ed6793964e7b4a4b",
+    "src/common/am_sql.rs": "f6c126deb56f13a1b6417e5d7cdf4de9d27ac0867d4281c524417e0c060b0f8f",
+    "src/common/am_types.rs": "f6454a02d2852ddcb310b492f218275a7bf1aa322216ad8657df55eced8f007f",
+    "src/common/am_wrapper.rs": "78662c71b2d10f52553e14608590f4b9c8defa48bf9d807f273c31b586442307",
+    "src/common/mod.rs": "c3f6c1c5b97e4ae511e68cf6db73ad537823958c14bd824329b57ff2fa3b2255",
+    "src/controller/mod.rs": "b7345dd24c97206f8cbaf6adee78c9fb26bcedccc3db945f35820535db526151",
+    "src/controller/notice.rs": "a324a137157ac7481bfdd49d1235c26472c911b435a55affbc4b23036330635d",
+    "src/controller/rental.rs": "def04d5f059053997650f8cc7685d37bcc64c9744a810904a997fa553378d651",
+    "src/lib.rs": "90cf44edf2d9d960b3bb3b405281deadf5c0383f1cc3562a2d3287d80c7e6c98",
+    "src/service/mod.rs": "b7345dd24c97206f8cbaf6adee78c9fb26bcedccc3db945f35820535db526151",
+    "src/service/notice.rs": "c72f03a2cddb1c280093344af14cbd785efc022bdf0a481e7f14f49e6cdcbbf1",
+    "src/service/rental.rs": "5ecb865d6fe2465fa1bb0fb47059a817a40e539b54c5a6352d41b018e811cf70",
+    "src/util/mod.rs": "b10163250688f3a77ba0bed662b3b45be3b7798d8e0cbd2972e0f989f2b9cc9d",
+    "src/util/similarity.rs": "fc2b6dfcb0c6538e4050a25cf1916d3baa07914dee65873ff5f1062279606087",
+    "tests/am_certificate.rs": "83ab40a4295020905ef6f6a1a4fadbb1f5a27ea9b25d7f6677da351c097042d4",
+    "tests/doors.rs": "d351dec1e12d836dacb91d54a94d16b30fe9ee4b8f24f1b7367c3cbec623cdd7",
+    "tests/fake/mod.rs": "3c82d800b9275997794c39631911ce49e921358d95a84d9e8fbdeb68e561839a",
+    "tests/flow.rs": "f2376ef4785381e12b73cd86c164af1f9c609689f2632d776bdc05b2dd5a1afd"
+  }
+}

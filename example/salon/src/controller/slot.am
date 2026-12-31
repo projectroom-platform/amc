@@ -1,0 +1,16 @@
+router slots:
+    get "/slots" with login:
+        result: map = call slot.list_slots()
+        return result
+    end get
+
+    post "/slots/{slot_id}/reserve" with login:
+        result: map = call slot.reserve(slot_id)
+        return result
+    end post
+
+    post "/slots/{slot_id}/cancel" with login:
+        result: map = call slot.cancel(slot_id)
+        return result
+    end post
+end router

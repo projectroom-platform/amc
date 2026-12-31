@@ -1,0 +1,12 @@
+[package]
+name = "salon"
+version = "0.1.0"
+edition = "2024"
+
+# Only for the hand-written files main.rs and local.rs. amc adds what its own code needs.
+[dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

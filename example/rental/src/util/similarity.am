@@ -1,0 +1,6 @@
+from strsim "0.11.1"
+
+# Number of edits needed to turn a into b
+rust distance(a: text, b: text) -> number:
+    Decimal::from(strsim::levenshtein(&a, &b))
+end rust

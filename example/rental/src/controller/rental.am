@@ -1,0 +1,33 @@
+router rentals:
+    get "/members/{name}/similar" with login:
+        result: map = call rental.find_similar_members(name)
+        return result
+    end get
+
+    get "/rentals/{rental_id}" with login:
+        result: map = call rental.find_rental(rental_id)
+        return result
+    end get
+
+    post "/rentals/{rental_id}/return" with login:
+        result: map = call rental.return_rental(rental_id)
+        return result
+    end post
+
+    put "/rentals/{rental_id}/due" with login:
+        input: map<days: number> = read body
+        result: map = call rental.extend_rental(rental_id, input.days)
+        return result
+    end put
+
+    delete "/rentals/{rental_id}" with login:
+        result: map = call rental.cancel_rental(rental_id)
+        return result
+    end delete
+
+    module "rental.check":
+        input: map<rental_id: text> = read body
+        result: map = call rental.check_rental(input.rental_id)
+        return result
+    end module
+end router

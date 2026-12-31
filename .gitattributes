@@ -1,0 +1,4 @@
+* -text
+
+# GitHub does not know .am yet. Python is the closest, so use its colors
+*.am linguist-language=Python

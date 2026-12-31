@@ -1,0 +1,14 @@
+# One time as a customer sees it
+type CustomerSlot:
+    id: text
+    starts_at: datetime
+    is_taken: bool
+    is_mine: bool
+end type
+
+# One time as it is stored. booked_user_id is empty when nobody booked it
+type SlotRow:
+    id: text
+    starts_at: datetime
+    booked_user_id: text
+end type

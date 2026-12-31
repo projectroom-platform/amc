@@ -1,0 +1,55 @@
+DAYS_SHOWN: number = 7
+
+# The times of the coming days, and the ones this customer booked
+task list_slots() -> map:
+    until: datetime = add_days(now, DAYS_SHOWN)
+    slots: list<CustomerSlot> = read many sql.slots.list_for_customer(login.user_id, now, until)
+    fail:
+        rollback "SLOT_READ_FAILED"
+    end fail
+    result: map = {"slots": slots}
+    commit result
+end task
+
+# A customer books one open time. Only the first of two people gets it
+task reserve(slot_id: text) -> map:
+    if login.status != "ACTIVE":
+        rollback "AUTH_FORBIDDEN"
+    end if
+    slot: SlotRow = read one sql.slots.find_for_update(slot_id)
+    none:
+        rollback "SLOT_NOT_FOUND"
+    end none
+    fail:
+        rollback "SLOT_READ_FAILED"
+    end fail
+    if slot.starts_at <= now:
+        rollback "SLOT_PAST"
+    end if
+    if slot.booked_user_id != "":
+        rollback "SLOT_TAKEN"
+    end if
+
+    booked: number = write sql.slots.book_if_open(slot_id, login.user_id, login.display_name, now)
+    none:
+        rollback "SLOT_TAKEN"
+    end none
+    fail:
+        rollback "SLOT_SAVE_FAILED"
+    end fail
+    result: map = {"slot_id": slot_id}
+    commit result
+end task
+
+# A customer gives back a time they booked, as long as it has not started
+task cancel(slot_id: text) -> map:
+    canceled: number = write sql.slots.cancel_mine(slot_id, login.user_id, now)
+    none:
+        rollback "NOT_YOUR_SLOT"
+    end none
+    fail:
+        rollback "SLOT_SAVE_FAILED"
+    end fail
+    result: map = {"slot_id": slot_id}
+    commit result
+end task
