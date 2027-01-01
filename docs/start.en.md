@@ -10,7 +10,7 @@ You will download a salon booking program, turn it into Rust, and run it on your
 
 ## Before you start
 
-- You need **Git** and **Rust** (checked with 1.100). Install Rust as described at [rustup.rs](https://rustup.rs). A Mac also needs the Xcode command line tools, and Linux needs a C compiler such as `gcc`.
+- You need **Git** and **Rust** (checked with 1.100). Install Rust as described at [rustup.rs](https://rustup.rs). A Mac also needs the Xcode command line tools, Windows needs the Visual Studio C++ build tools, and Linux needs a C compiler such as `gcc`.
 - `amc` is in this repository, so there is nothing to install for it.
 
 ## 1. Download
@@ -34,7 +34,7 @@ chmod +x amc
 ./amc version
 ```
 
-The executable for Windows is being prepared. Until then, the Linux one may work in WSL, but we have not tested it.
+On Windows, run `copy bin\windows\amc-windows-amd64.exe amc.exe` in PowerShell, and read `./amc` on this page as `.\amc`. If the Korean text is garbled when you save the output to a file, run `[Console]::OutputEncoding = [Text.Encoding]::UTF8` first.
 
 ## 2. Read
 

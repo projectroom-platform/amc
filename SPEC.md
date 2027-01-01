@@ -27,7 +27,7 @@
 
 `src/`, `sql/`, `tests/`는 나란히 둡니다. `src/` 안의 다른 위치에 있는 `.am`과 SQL 파일은 거부합니다. 직접 쓴 Rust 파일은 그대로 복사합니다. `test/`처럼 코드가 있는데 읽지 않는 폴더가 옆에 있으면 `amc check`와 `amc build`가 알려 줍니다(`--json`에서는 `not_read`). 막지는 않습니다.
 
-`amc`는 `src/controller`의 `.am` 파일에 적힌 주소만 엽니다. 컨트롤러를 Rust로 직접 썼다면 그 라우터를 앱의 라우터에 직접 합쳐야 합니다. 합치지 않으면 그 주소만 404가 되고, 다른 오류는 나지 않습니다. `src/controller`에 다른 Rust가 쓰지 않는 Rust 파일이 있으면 `amc check`와 `amc build`가 알려 줍니다(`--json`에서는 `not_opened`). 막지는 않습니다.
+`amc`는 `src/controller`의 `.am` 파일에 적힌 주소만 엽니다. 컨트롤러를 Rust로 직접 썼다면 그 라우터를 앱의 라우터에 직접 합쳐야 합니다. 합치지 않으면 그 주소만 404가 되고, 다른 오류는 나지 않습니다. `src/controller`에 다른 Rust가 쓰지 않는 Rust 파일이 있으면 `amc check`와 `amc build`가 알려 줍니다(`--json`에서는 `not_opened`). 막지는 않습니다. 놓치는 경우도 있으므로, 알림이 없다고 주소가 모두 열렸다는 뜻은 아닙니다.
 
 ## 3. 읽는 법
 

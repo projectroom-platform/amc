@@ -80,7 +80,7 @@ cargo run                      # 3. compile and run: http://localhost:3000
 
 - **Asking AI:** AI has never learned .am, so the specification alone is not enough. [AGENTS.md](AGENTS.md) gives it the order of work and the rules that are easy to get wrong. Open your AI in this repository and start with "Read AGENTS.md".
 - **Mac:** the executables are not signed with Apple yet, so macOS may block one downloaded in a browser. Use `git clone`, or run `xattr -d com.apple.quarantine amc` once.
-- **Windows:** the executable is being prepared. Until then, the Linux one may work in WSL, but we have not tested it.
+- **Windows:** it needs 64-bit Windows 10 or later. The executable is not signed, so opening it in Explorer may show a warning. Run it in PowerShell or Command Prompt.
 - **Checking the files:** run `sha256sum -c SHA256SUMS` in `bin/` (`shasum -a 256 -c SHA256SUMS` on macOS).
 
 The generated Rust reaches the DB, the login and other modules only through fixed connection points (`Gates` and `Host`). The salon example connects them to [a local database and three customers](example/salon/src/local.rs). To run it for real, replace this file with your own database and login, or use Projectroom, where the connections are ready.
@@ -100,7 +100,7 @@ Moved this way, the rental example passes all 34 business tests without a change
 
 ## What does not work yet
 
-- There is no executable for Windows yet, and the ones for macOS are not signed.
+- The executables for macOS and Windows are not signed.
 - Messages from `amc` are in Korean only.
 - A list cannot be passed to `IN (...)` in SQL, and `read many` has no limit on the number of records.
 - Whether the values in `-- out:` match the actual columns is not checked in advance.
@@ -117,7 +117,7 @@ AGENTS.md, CLAUDE.md               work guide for AI
 SPEC.md, SPEC.en.md                Language Specification 0.1 (the English version is the original)
 example/salon/                     the salon example; runs on your computer
 example/rental/                    the rental example; more syntax; generated/ is the Rust made by amc
-bin/linux/, bin/macos/             amc 0.1.30 executables and third-party notices
+bin/linux/, macos/, windows/       amc 0.1.30 executables and third-party notices
 bin/SHA256SUMS                     hashes of the executables
 LICENSE                            amc License Terms (Korean, English)
 ```

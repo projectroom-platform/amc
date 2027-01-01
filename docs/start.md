@@ -10,7 +10,7 @@
 
 ## 준비
 
-- **Git**과 **Rust**(1.100에서 확인)가 필요합니다. Rust는 [rustup.rs](https://rustup.rs)의 안내대로 설치합니다. Mac은 Xcode 명령줄 도구, Linux는 C 컴파일러(`gcc` 등)도 필요합니다.
+- **Git**과 **Rust**(1.100에서 확인)가 필요합니다. Rust는 [rustup.rs](https://rustup.rs)의 안내대로 설치합니다. Mac은 Xcode 명령줄 도구, Windows는 Visual Studio C++ 빌드 도구, Linux는 C 컴파일러(`gcc` 등)도 필요합니다.
 - `amc`는 이 저장소에 들어 있어 설치하지 않습니다.
 
 ## 1. 받기
@@ -34,7 +34,7 @@ chmod +x amc
 ./amc version
 ```
 
-Windows용 실행 파일은 준비 중입니다. 그때까지는 WSL에서 Linux용을 쓰는 방법이 있지만, 아직 시험해 보지 않았습니다.
+Windows에서는 PowerShell에서 `copy bin\windows\amc-windows-amd64.exe amc.exe`를 실행하고, 이 글의 `./amc`를 `.\amc`로 바꿔 읽으면 됩니다. 결과를 파일로 저장할 때 한글이 깨지면 먼저 `[Console]::OutputEncoding = [Text.Encoding]::UTF8`을 실행하세요.
 
 ## 2. 읽기
 

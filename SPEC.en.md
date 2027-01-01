@@ -25,7 +25,7 @@
 
 `src/`, `sql/`, and `tests/` sit side by side. `.am` and SQL files anywhere else inside `src/` are rejected. Hand-written Rust files are copied as they are. If a folder beside them holds code but is not read, such as `test/`, `amc check` and `amc build` report it (`not_read` in `--json`). This does not block.
 
-`amc` opens only the addresses written in the `.am` files of `src/controller`. If a controller is written in Rust instead, merge its router into the app's router by hand. Without that, its addresses answer 404 and nothing else fails. `amc check` and `amc build` report a Rust file in `src/controller` that no other Rust uses (`not_opened` in `--json`). This does not block.
+`amc` opens only the addresses written in the `.am` files of `src/controller`. If a controller is written in Rust instead, merge its router into the app's router by hand. Without that, its addresses answer 404 and nothing else fails. `amc check` and `amc build` report a Rust file in `src/controller` that no other Rust uses (`not_opened` in `--json`). This does not block. The report can miss some cases, so no report does not mean that every address is open.
 
 ## 3. How to read a script
 

@@ -80,7 +80,7 @@ cargo run                      # 3. 컴파일하고 실행. http://localhost:300
 
 - **AI에게 시킬 때:** AI는 .am을 배운 적이 없으므로 명세만으로는 부족합니다. [AGENTS.md](AGENTS.md)에 작업 순서와 틀리기 쉬운 규칙을 적어 두었습니다. 이 저장소에서 AI를 열고 "AGENTS.md를 읽고"로 시작하면 됩니다.
 - **Mac:** 아직 Apple의 서명을 받지 않아, 브라우저로 받으면 실행이 막힐 수 있습니다. `git clone`으로 받거나 `xattr -d com.apple.quarantine amc`를 한 번 실행하세요.
-- **Windows:** 실행 파일은 준비 중입니다. 그때까지는 WSL에서 Linux용을 쓰는 방법이 있지만, 아직 시험해 보지 않았습니다.
+- **Windows:** Windows 10 이상(64비트)에서 씁니다. 서명이 없어, 탐색기에서 열면 경고가 나올 수 있습니다. PowerShell이나 명령 프롬프트에서 실행하세요.
 - **파일 확인:** `bin/`에서 `sha256sum -c SHA256SUMS`(macOS는 `shasum -a 256 -c SHA256SUMS`)를 실행합니다.
 
 만든 Rust는 DB, 로그인, 다른 모듈을 정해진 연결 자리(`Gates`, `Host`)로만 부릅니다. 미용실 예제는 이 자리에 [로컬 DB와 손님 세 명](example/salon/src/local.rs)을 연결했습니다. 실제로 운영하려면 이 파일을 내 DB와 로그인으로 바꾸거나, 연결이 준비된 Projectroom을 쓰면 됩니다.
@@ -100,7 +100,7 @@ cargo run                      # 3. 컴파일하고 실행. http://localhost:300
 
 ## 아직 안 되는 것
 
-- Windows용 실행 파일이 아직 없고, macOS용에는 서명이 없습니다.
+- macOS와 Windows용 실행 파일에는 서명이 없습니다.
 - `amc`의 화면 메시지는 한국어로만 나옵니다.
 - SQL의 `IN (...)`에 목록을 넘길 수 없고, `read many`에 최대 건수 제한이 없습니다.
 - `-- out:`에 적은 값이 실제 컬럼과 맞는지 미리 검사하지 않습니다.
@@ -117,7 +117,7 @@ AGENTS.md, CLAUDE.md               AI가 읽는 작업 안내 (영문)
 SPEC.md, SPEC.en.md                언어 명세 0.1 (원본은 영문)
 example/salon/                     미용실 예제. 내 컴퓨터에서 실행됨
 example/rental/                    대여 예제. 더 많은 문법. generated/는 amc가 만든 Rust
-bin/linux/, bin/macos/             amc 0.1.30 실행 파일과 외부 오픈소스 고지
+bin/linux/, macos/, windows/       amc 0.1.30 실행 파일과 외부 오픈소스 고지
 bin/SHA256SUMS                     실행 파일의 해시
 LICENSE                            amc 사용 허락 조건 (국문, 영문)
 ```
